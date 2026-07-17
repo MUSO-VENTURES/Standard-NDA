@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>First Street Custom Cycle — Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* Theme tokens — swapped per client by the generator. See THEMES in generate_nda_gate.py */
+  :root{
+    --bg-1:#0D2B3E;
+    --bg-2:#1A4A5C;
+    --bg-3:#1E5F74;
+    --accent:#3D9DB3;
+    --accent-dark:#2A7A94;
+    --text:#F7F9FA;
+    --card-bg:rgba(13,43,62,0.92);
+    --card-border:rgba(61,157,179,0.3);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'DM Sans', Arial, sans-serif;
+    background:linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 55%, var(--bg-3) 100%);
+    color:var(--text);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:16px;
+  }
+  #gate{
+    position:relative;
+    max-width:1020px;
+    width:100%;
+    max-height:96vh;
+    overflow-x:hidden;
+    overflow-y:auto;
+    background:var(--card-bg);
+    border:1px solid var(--card-border);
+    border-radius:14px;
+    padding:48px 40px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.35);
+  }
+  .gate-inner{
+    position:relative;
+    z-index:1;
+    max-width:680px;
+    margin:0 auto;
+  }
+  .watermark-logo{
+    position:absolute;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    width:90%;
+    max-width:900px;
+    height:auto;
+    opacity:0.07;
+    pointer-events:none;
+    z-index:0;
+    user-select:none;
+  }
+  .eyebrow{
+    font-family:'Syne', sans-serif;
+    font-weight:700;
+    letter-spacing:2.5px;
+    text-transform:uppercase;
+    font-size:11.5px;
+    color:var(--accent);
+    margin-bottom:8px;
+  }
+  #gate h1{
+    font-family:'Bebas Neue', sans-serif;
+    letter-spacing:1px;
+    font-size:34px;
+    line-height:1.1;
+    color:var(--text);
+    margin-bottom:8px;
+  }
+  #gate p.sub{
+    font-family:'DM Sans', sans-serif;
+    color:var(--text);
+    opacity:0.75;
+    font-size:14px;
+    margin-bottom:20px;
+  }
+  .teal-rule{
+    width:44px;
+    height:3px;
+    background:var(--accent);
+    border-radius:2px;
+    margin:16px 0 24px;
+  }
+  .nda-text{
+    max-height:170px;
+    overflow-y:auto;
+    background:rgba(0,0,0,0.25);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    padding:14px;
+    font-size:12.5px;
+    line-height:1.55;
+    color:var(--text);
+    opacity:0.9;
+    margin-bottom:20px;
+  }
+  .field-row{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:14px;
+  }
+  label{
+    display:block;
+    font-family:'Syne', sans-serif;
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:0.3px;
+    text-transform:uppercase;
+    margin-bottom:5px;
+    color:var(--text);
+    opacity:0.7;
+  }
+  input[type=text], input[type=email], input[type=tel]{
+    width:100%;
+    padding:11px 13px;
+    margin-bottom:16px;
+    border-radius:6px;
+    border:1px solid var(--card-border);
+    background:rgba(255,255,255,0.05);
+    color:var(--text);
+    font-family:'DM Sans', sans-serif;
+    font-size:14px;
+  }
+  input::placeholder{ color:var(--text); opacity:0.35; }
+  input:focus{ outline:none; border-color:var(--accent); }
+  .checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    margin-bottom:20px;
+    font-size:13px;
+    color:var(--text);
+    opacity:0.9;
+  }
+  canvas#sig-pad{
+    width:100%;
+    height:130px;
+    background:rgba(255,255,255,0.05);
+    border:1px solid var(--card-border);
+    border-radius:6px;
+    margin-bottom:8px;
+    touch-action:none;
+  }
+  .sig-clear{
+    background:none;
+    border:none;
+    color:var(--accent);
+    font-family:'DM Sans', sans-serif;
+    font-size:12px;
+    cursor:pointer;
+    margin-bottom:16px;
+    display:block;
+  }
+  .unlock-btn{
+    width:100%;
+    padding:15px;
+    background:linear-gradient(135deg, var(--accent) 0%, var(--accent-dark) 100%);
+    color:#fff;
+    border:none;
+    border-radius:7px;
+    font-family:'Syne', sans-serif;
+    font-weight:700;
+    font-size:14.5px;
+    letter-spacing:0.3px;
+    cursor:pointer;
+    transition:opacity 0.15s ease;
+  }
+  @media (max-width:640px){
+    .field-row{ grid-template-columns:1fr; gap:0; }
+  }
+  .unlock-btn:hover{ opacity:0.92; }
+  .unlock-btn:disabled{opacity:0.6;cursor:not-allowed;}
+  #error-msg{
+    display:none;
+    color:#f87171;
+    font-size:13px;
+    margin-bottom:12px;
+  }
+  #viewer{
+    display:none;
+    width:100%;
+    height:100vh;
+    flex-direction:column;
+  }
+  #pdf-frame{
+    flex:1;
+    width:100%;
+    border:none;
+  }
+  #success-screen{
+    display:none;
+    text-align:center;
+    padding:60px 0 20px;
+  }
+  #success-screen .check{
+    font-size:40px;
+    color:var(--accent);
+    margin-bottom:16px;
+  }
+  #success-screen h2{
+    font-family:'Bebas Neue', sans-serif;
+    font-size:28px;
+    letter-spacing:1px;
+    margin-bottom:10px;
+  }
+  #success-screen p{
+    font-family:'DM Sans', sans-serif;
+    opacity:0.8;
+    font-size:14px;
+  }
+</style>
+<!-- jsPDF for client-side signature receipt generation -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<div id="gate">
+  <img class="watermark-logo" src="data:image/png;base64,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" alt="">
+  <div class="gate-inner" id="form-wrap">
+  <div class="eyebrow">MUSO VENTURES</div>
+  <h1>First Street Custom Cycle</h1>
+  <p class="sub">Confidentiality Agreement</p>
+  <div class="teal-rule"></div>
+
+  <div class="nda-text">
+    By proceeding, you agree that any materials, pricing, strategy, and creative concepts
+contained in this proposal are the confidential property of MUSO VENTURES and are shared
+solely for your internal evaluation. You agree not to disclose, distribute, or reproduce
+these materials to third parties, and not to use any concepts presented here without a
+signed agreement with MUSO VENTURES. This confidentiality obligation survives regardless
+of whether you choose to move forward with the proposal.
+  </div>
+
+  <div class="field-row">
+    <div>
+      <label for="nda-name">Full Name</label>
+      <input type="text" id="nda-name" placeholder="Jane Smith">
+    </div>
+    <div>
+      <label for="nda-email">Email</label>
+      <input type="email" id="nda-email" placeholder="jane@company.com">
+    </div>
+    <div>
+      <label for="nda-phone">Phone Number</label>
+      <input type="tel" id="nda-phone" placeholder="(555) 555-5555">
+    </div>
+  </div>
+
+  <div class="checkbox-row">
+    <input type="checkbox" id="nda-agree" style="margin-top:2px;">
+    <label for="nda-agree" style="margin:0;">I have read and agree to the confidentiality terms above.</label>
+  </div>
+
+  <label>Signature</label>
+  <canvas id="sig-pad"></canvas>
+  <button class="sig-clear" onclick="clearSig()">Clear signature</button>
+
+  <div id="error-msg"></div>
+
+  <button class="unlock-btn" onclick="unlock()">Sign NDA →</button>
+  </div>
+
+  <div id="success-screen">
+    <div class="check">✓</div>
+    <h2>Signed!</h2>
+    <p>Thanks, your NDA has been recorded. We'll follow up with the proposal shortly.</p>
+  </div>
+</div>
+
+<div id="viewer">
+  <iframe id="pdf-frame"></iframe>
+</div>
+
+<script>
+// ── CONFIG (per-client) ─────────────────────────────────────────
+const CLIENT_NAME       = "First Street Custom Cycle";
+const PROPOSAL_TITLE    = "First Street Custom Cycle — Confidentiality Agreement";
+const FORMSPREE_ID      = "xvzjlpkq";          // e.g. xvzjlpkq
+const EMAIL_SUBJECT_TAG = "First Street Custom Cycle NDA";      // e.g. "A1 Smog Center Proposal"
+const PDF_B64           = "";             // base64 of the proposal PDF
+const APPS_SCRIPT_URL   = "";        // Gmail relay /exec URL — see muso-nda-relay-apps-script.gs.txt. Leave blank to skip this channel.
+const FALLBACK_EMAIL    = "shane@muso-ventures.com";         // last-resort mailto if both Formspree and the relay fail
+
+// ── Signature pad setup ──────────────────────────────────────────
+const canvas = document.getElementById('sig-pad');
+const ctx = canvas.getContext('2d');
+let drawing = false, hasSig = false;
+
+function resizeCanvas(){
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width;
+  canvas.height = rect.height;
+  ctx.strokeStyle = '#f5f5f0';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+function getPos(e){
+  const rect = canvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+}
+function startDraw(e){ drawing = true; hasSig = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
+function draw(e){ if(!drawing) return; const p = getPos(e); ctx.lineTo(p.x,p.y); ctx.stroke(); e.preventDefault(); }
+function stopDraw(){ drawing = false; }
+
+canvas.addEventListener('mousedown', startDraw);
+canvas.addEventListener('mousemove', draw);
+canvas.addEventListener('mouseup', stopDraw);
+canvas.addEventListener('mouseleave', stopDraw);
+canvas.addEventListener('touchstart', startDraw);
+canvas.addEventListener('touchmove', draw);
+canvas.addEventListener('touchend', stopDraw);
+
+function clearSig(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hasSig = false;
+}
+
+// ── Phone number auto-format: (xxx) xxx-xxxx ──────────────────────
+const phoneInput = document.getElementById('nda-phone');
+phoneInput.addEventListener('input', () => {
+  let digits = phoneInput.value.replace(/\D/g, '').slice(0, 10);
+  let formatted = digits;
+  if (digits.length > 6) {
+    formatted = '(' + digits.slice(0,3) + ') ' + digits.slice(3,6) + '-' + digits.slice(6,10);
+  } else if (digits.length > 3) {
+    formatted = '(' + digits.slice(0,3) + ') ' + digits.slice(3,6);
+  } else if (digits.length > 0) {
+    formatted = '(' + digits;
+  }
+  phoneInput.value = formatted;
+});
+
+// ── Unlock flow ──────────────────────────────────────────────────
+async function unlock(){
+  const name  = document.getElementById('nda-name').value.trim();
+  const email = document.getElementById('nda-email').value.trim();
+  const phone = document.getElementById('nda-phone').value.trim();
+  const phoneDigits = phone.replace(/\D/g, '');
+  const agree = document.getElementById('nda-agree').checked;
+  const err   = document.getElementById('error-msg');
+  const btn   = document.querySelector('.unlock-btn');
+
+  if (!name || !email || phoneDigits.length !== 10 || !agree || !hasSig) {
+    err.textContent = 'Please complete all fields (including a full 10-digit phone number) and add your signature.';
+    err.style.display = 'block';
+    return;
+  }
+
+  err.style.display = 'none';
+  const originalLabel = btn.textContent;
+  btn.textContent = 'Submitting...';
+  btn.disabled = true;
+
+  const timestamp = new Date().toLocaleString('en-US', {
+    timeZone: 'America/Los_Angeles',
+    year: 'numeric', month: 'long', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', second: '2-digit',
+    timeZoneName: 'short'
+  });
+
+  const sigDataUrl = canvas.toDataURL('image/png');
+  const receiptFilename = name.replace(/\s+/g,'_') + '_NDA_Receipt.pdf';
+
+  // 1. Build the signature receipt PDF first so we have its bytes
+  //    ready to both download locally and send to the Gmail relay.
+  let base64Pdf = null;
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.setFontSize(16);
+    doc.text('NDA Signature Receipt', 20, 20);
+    doc.setFontSize(11);
+    doc.text('Proposal: ' + PROPOSAL_TITLE, 20, 35);
+    doc.text('Name: ' + name, 20, 45);
+    doc.text('Email: ' + email, 20, 53);
+    doc.text('Phone: ' + phone, 20, 61);
+    doc.text('Timestamp: ' + timestamp, 20, 69);
+    doc.text('Agreed to confidentiality terms: Yes', 20, 77);
+    doc.text('Signature:', 20, 90);
+    doc.addImage(sigDataUrl, 'PNG', 20, 95, 100, 35);
+
+    // Local download for the signer (unchanged behavior)
+    doc.save(receiptFilename);
+
+    // Base64 payload for the Gmail relay attachment
+    base64Pdf = doc.output('datauristring').split('base64,')[1];
+  } catch(e) {
+    console.warn('Receipt generation failed:', e);
+  }
+
+  const payload = {
+    name, email, phone,
+    proposal: PROPOSAL_TITLE,
+    emailSubjectTag: EMAIL_SUBJECT_TAG,
+    timestamp,
+    agreed_to_nda: 'Yes',
+    _subject: 'NDA Signed — ' + EMAIL_SUBJECT_TAG + ' (' + name + ')',
+  };
+
+  // 2. Fire both delivery channels in parallel — Formspree (dashboard
+  //    record, no attachment on the free plan) and the Gmail relay
+  //    (lands straight in your inbox with the signed PDF attached).
+  //    Neither blocks the other, and neither blocks the signer.
+  const deliveries = [
+    fetch('https://formspree.io/f/' + FORMSPREE_ID, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+  ];
+
+  if (APPS_SCRIPT_URL) {
+    deliveries.push(
+      fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors', // Apps Script doesn't return CORS headers reliably; fire-and-forget
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // avoids a CORS preflight
+        body: JSON.stringify(Object.assign({}, payload, {
+          pdf_base64: base64Pdf,
+          pdf_filename: receiptFilename
+        }))
+      })
+    );
+  }
+
+  const results = await Promise.allSettled(deliveries);
+  const formspreeOk = results[0].status === 'fulfilled' && results[0].value.ok;
+  // no-cors responses are opaque, so we can't confirm the relay succeeded from here —
+  // treat "didn't throw" as a good sign, and rely on the mailto fallback below only
+  // if the request itself failed outright (e.g. offline, bad URL).
+  const relayAttempted = APPS_SCRIPT_URL ? results[1].status === 'fulfilled' : true;
+
+  if (!formspreeOk && !relayAttempted) {
+    // Both channels failed outright — open a pre-filled email as a last resort.
+    const mailBody =
+      'NDA signed and submitted.\n\n' +
+      'Proposal: ' + PROPOSAL_TITLE + '\n' +
+      'Name: ' + name + '\n' +
+      'Email: ' + email + '\n' +
+      'Phone: ' + phone + '\n' +
+      'Timestamp: ' + timestamp + '\n' +
+      'Agreed to confidentiality terms: Yes\n\n' +
+      '(Automatic delivery failed — this was sent via mailto fallback. ' +
+      'The signature receipt PDF was downloaded to the signer\'s device, not attached here.)';
+    const mailtoUrl = 'mailto:' + FALLBACK_EMAIL +
+      '?subject=' + encodeURIComponent('NDA Signed — ' + EMAIL_SUBJECT_TAG + ' (' + name + ')') +
+      '&body=' + encodeURIComponent(mailBody);
+    window.open(mailtoUrl, '_blank');
+  }
+
+  btn.textContent = originalLabel;
+  btn.disabled = false;
+
+  // 3. If a proposal PDF was provided, load it. Otherwise, this is an
+  //    NDA-only submission (no proposal built yet) — show a success
+  //    screen instead of trying to render an empty PDF.
+  if (PDF_B64) {
+    const viewer = document.getElementById('viewer');
+    const frame  = document.getElementById('pdf-frame');
+
+    const bytes = atob(PDF_B64);
+    const arr = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) arr[i] = bytes.charCodeAt(i);
+    const blob = new Blob([arr], {type: 'application/pdf'});
+    const url  = URL.createObjectURL(blob);
+
+    frame.src = url + '#toolbar=0&navpanes=0&scrollbar=1&view=FitH';
+
+    document.getElementById('gate').style.display = 'none';
+    viewer.style.display = 'flex';
+    document.body.style.padding = '0';
+
+    // Block right-click in viewer
+    frame.addEventListener('load', () => {
+      try {
+        frame.contentDocument.addEventListener('contextmenu', e => e.preventDefault());
+      } catch(e) {}
+    });
+  } else {
+    document.getElementById('form-wrap').style.display = 'none';
+    document.getElementById('success-screen').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>
